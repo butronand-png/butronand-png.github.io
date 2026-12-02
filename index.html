@@ -4,14 +4,692 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>André Butrón</title>
+  <meta name="description" content="André Butrón: Actuaría y Ciencia de Datos en el ITAM. Cofundador de Datos México. Coautor de «Del Diario Oficial al navegador», 3er lugar en el Premio Nacional de Actuaría 2026.">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;800;900&family=Martian+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --black: #000;
+      --white: #fff;
+      --gray: #a7a7a7;
+      --red: #ff0c10;
+      --mono: "Martian Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+      --display: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
+      --pad: clamp(16px, 2.4vw, 32px);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; scrollbar-width: none; }
+    html::-webkit-scrollbar { display: none; }
+
+    body {
+      background: var(--white);
+      color: var(--black);
+      font-family: var(--display);
+      font-weight: 500;
+      font-size: 18px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    ::selection { background: #ff0c10; color: var(--white); }
+
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+
+    :focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
+
+    /* Texto de interfaz: mono, 12px, mayúsculas */
+    .mono {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 400;
+      line-height: 1.4;
+      letter-spacing: -0.05em;
+      text-transform: uppercase;
+    }
+    .muted { color: var(--gray); }
+
+    .visually-hidden {
+      position: absolute; width: 1px; height: 1px; overflow: hidden;
+      clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+    }
+
+    /* ---------- Barra superior ---------- */
+    .nav {
+      position: fixed;
+      inset: 0 0 auto 0;
+      z-index: 50;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      padding: var(--pad);
+      color: var(--white);
+      mix-blend-mode: difference;
+      pointer-events: none;
+    }
+    .nav > * { pointer-events: auto; }
+    .nav__clock { text-align: center; }
+    .nav__toggle { justify-self: end; }
+    /* El nombre chico aparece cuando el nombre grande ya salió de pantalla */
+    .js .nav__name, .js .nav__clock { opacity: 0; transition: opacity .3s ease; }
+    .js .is-scrolled .nav__name, .js .is-scrolled .nav__clock,
+    .js .nav__name:focus-visible { opacity: 1; }
+
+    .skip {
+      position: fixed; top: 8px; left: 8px; z-index: 200;
+      padding: 10px 14px; background: var(--black); color: var(--white);
+      transform: translateY(-200%);
+    }
+    .skip:focus { transform: none; }
+
+    /* ---------- Precarga ---------- */
+    #preloader {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: none;
+      place-items: center;
+      background: var(--black);
+      color: var(--white);
+      transition: opacity .6s ease;
+    }
+    .js #preloader { display: grid; animation: preload-out .6s ease 3.5s forwards; }   /* por si el JS falla */
+    @keyframes preload-out { to { opacity: 0; visibility: hidden; } }
+    #preloader.is-done { opacity: 0; pointer-events: none; }
+    #preloader p { animation: preload-in .9s ease both; }
+    @keyframes preload-in {
+      from { opacity: 0; filter: blur(8px); letter-spacing: .1em; }
+      to { opacity: 1; filter: blur(0); }
+    }
+
+    /* ---------- Hero ---------- */
+    .hero {
+      position: relative;
+      height: 100vh;
+      height: 100svh;
+      min-height: 620px;
+      overflow: hidden;
+    }
+    .hero__name {
+      position: absolute;
+      top: calc(var(--pad) * .55);
+      left: var(--pad);
+      z-index: 2;
+      font-family: var(--display);
+      font-weight: 900;
+      font-size: clamp(24px, 5.3vw, 115px);   /* la mitad del tamaño original */
+      line-height: .9;
+      letter-spacing: -0.055em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .hero__label {
+      position: absolute;
+      top: 50%;
+      z-index: 2;
+      transform: translateY(-50%);
+      padding: 2px 4px;
+      background: var(--white);
+    }
+    .hero__label--left { left: var(--pad); }
+    .hero__label--right { right: var(--pad); text-align: right; }
+    .hero__scroll {
+      position: absolute;
+      bottom: var(--pad);
+      left: 50%;
+      z-index: 2;
+      transform: translateX(-50%);
+      padding: 2px 4px;
+      background: var(--white);
+    }
+
+    .hero__caption {
+      position: absolute;
+      bottom: calc(var(--pad) + 34px);
+      left: 50%;
+      z-index: 2;
+      transform: translate(-50%, 6px);
+      padding: 2px 6px;
+      background: var(--black);
+      color: var(--white);
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity .2s ease, transform .2s ease;
+    }
+    .hero__caption.is-on { opacity: 1; transform: translate(-50%, 0); }
+
+    /* ---------- Abanico 3D (el giro lo mueve fan.js) ---------- */
+    .fan {
+      --fan-scale: .8;
+      position: absolute;
+      inset: 0;
+      perspective: 1200px;
+      pointer-events: none;
+      animation: fan-fade 1s ease both;
+    }
+    .fan__appear,
+    .fan__tilt,
+    .fan__spin { transform-style: preserve-3d; }
+    .fan__appear {
+      /* centrado exacto aunque la caja de 580 px no quepa (en celular la rejilla la alinearía a la izquierda) */
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 580px;
+      height: 363px;
+      margin: -181.5px 0 0 -290px;
+      animation: fan-grow 1s cubic-bezier(.2, .7, .2, 1) both;
+    }
+    .fan__tilt {
+      transform: translateY(6%) scale(var(--fan-scale)) rotate(-20deg) rotateX(-40deg) rotateY(-35deg);
+    }
+    .fan__spin {
+      position: relative;
+      width: 580px;   /* dos anchos de hoja: el eje de giro queda al centro */
+      height: 363px;
+    }
+    html:not(.js) .fan__spin,
+    html.fan-fallback .fan__spin { animation: fan-spin 48s linear infinite; }   /* sin fan.js gira solo */
+    @keyframes fan-fade { from { opacity: 0; } }
+    @keyframes fan-grow { from { transform: scale(.5); } }
+    @keyframes fan-spin { to { transform: rotateY(-360deg); } }
+
+    .card {
+      position: absolute;
+      top: 50%;
+      left: 75%;
+      width: 290px;
+      height: 363px;
+      transform-origin: 0% 50%;
+      transform: translate(-50%, -50%) rotateY(calc(var(--i) * 30deg));
+      transform-style: preserve-3d;
+      pointer-events: auto;
+      cursor: pointer;
+      touch-action: pan-y;   /* en celular: deslizar de lado gira, de arriba abajo hace scroll */
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-user-drag: none;
+    }
+    .is-dragging-fan, .is-dragging-fan .card { cursor: grabbing; }
+    .card__face {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 18px;
+      border-radius: 8px;
+      border: 1px solid var(--black);
+      background: var(--white);
+      color: var(--black);
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      transition: background .2s ease, color .2s ease, border-color .2s ease;
+    }
+    .card__face--back { transform: rotateY(180deg); background: var(--black); color: var(--white); }
+    .card--dark .card__face--front { background: var(--black); color: var(--white); }
+    .card--dark .card__face--back { background: var(--white); color: var(--black); }
+    .card:hover .card__face { background: var(--red); border-color: var(--red); color: var(--white); }
+    .card__top, .card__foot { display: flex; justify-content: space-between; gap: 12px; }
+    .card__title {
+      display: block;
+      font-family: var(--display);
+      font-weight: 900;
+      font-size: 34px;
+      line-height: .95;
+      letter-spacing: -0.045em;
+      text-transform: uppercase;
+    }
+    .card__title--long { font-size: 27px; }
+
+    /* ---------- Secciones ---------- */
+    .section { padding: clamp(96px, 12vw, 180px) var(--pad) 0; }
+    .section__head {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 14px;
+      margin-bottom: clamp(28px, 4vw, 56px);
+      border-bottom: 1px solid var(--black);
+    }
+    .title {
+      max-width: 16ch;
+      font-family: var(--display);
+      font-weight: 900;
+      font-size: clamp(36px, 6.2vw, 96px);
+      line-height: .95;
+      letter-spacing: -0.045em;
+      text-transform: uppercase;
+      text-wrap: balance;
+    }
+    .title--xl { font-size: clamp(40px, 12vw, 210px); max-width: none; }
+    .title--long { max-width: 24ch; font-size: clamp(30px, 4.4vw, 68px); }
+    .lead { font-size: clamp(18px, 1.6vw, 22px); line-height: 1.4; max-width: 46ch; }
+    .btn { display: inline-block; margin-top: 28px; padding: 10px 14px; background: var(--black); color: var(--white); }
+
+    /* Paper */
+    .paper {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+      gap: clamp(28px, 5vw, 80px);
+      margin-top: clamp(32px, 5vw, 72px);
+    }
+    .paper__meta { display: grid; gap: 18px; align-content: start; }
+    .paper__meta dd { margin-top: 4px; }
+
+    /* Filas numeradas de trabajo */
+    .rows { list-style: none; border-top: 1px solid var(--black); margin-top: clamp(28px, 4vw, 56px); }
+    .row {
+      display: grid;
+      grid-template-columns: 56px minmax(0, 1.1fr) minmax(0, .9fr) minmax(0, 1.5fr);
+      gap: 12px 24px;
+      align-items: baseline;
+      padding: 26px 0;
+      border-bottom: 1px solid var(--black);
+      transition: background .25s ease, color .25s ease, padding .25s ease;
+    }
+    .row__title {
+      font-family: var(--display);
+      font-weight: 800;
+      font-size: clamp(22px, 2.2vw, 32px);
+      line-height: 1;
+      letter-spacing: -0.04em;
+      text-transform: uppercase;
+    }
+    .row__desc { font-size: 16px; line-height: 1.45; }
+    .row__desc a { text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+    @media (hover: hover) {
+      .row:hover { background: var(--black); color: var(--white); padding-left: 16px; padding-right: 16px; }
+    }
+
+    /* Sobre mí */
+    .statement {
+      max-width: 22ch;
+      font-family: var(--display);
+      font-weight: 800;
+      font-size: clamp(32px, 4.6vw, 72px);
+      line-height: 1.02;
+      letter-spacing: -0.04em;
+      text-wrap: balance;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      list-style: none;
+      margin-top: clamp(48px, 7vw, 110px);
+      border-top: 1px solid var(--black);
+    }
+    .stats li { display: grid; gap: 10px; padding: 22px 16px 0 0; }
+    .stats li + li { padding-left: 16px; border-left: 1px solid var(--black); }
+    .stats__num {
+      font-family: var(--display);
+      font-weight: 900;
+      font-size: clamp(44px, 6vw, 96px);
+      line-height: .9;
+      letter-spacing: -0.05em;
+    }
+    .facts { display: grid; gap: 8px; margin-top: clamp(40px, 5vw, 72px); }
+    .facts .muted { display: inline-block; min-width: 14ch; }
+
+    /* Contacto y pie */
+    .contact { padding-bottom: clamp(80px, 10vw, 140px); }
+    .contact__links { display: flex; flex-wrap: wrap; gap: 14px 28px; list-style: none; margin-top: 36px; }
+    .footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px 24px;
+      padding: 28px var(--pad);
+      background: var(--black);
+      color: var(--white);
+    }
+
+    @media (max-width: 640px) {
+      .fan { --fan-scale: .55; }
+      .hero__label { top: auto; bottom: calc(var(--pad) + 34px); transform: none; }
+      .hero__caption { bottom: calc(var(--pad) + 64px); }
+    }
+
+    @media (max-width: 860px) {
+      .paper { grid-template-columns: 1fr; }
+      .row { grid-template-columns: 48px minmax(0, 1fr); }
+      .row__meta, .row__desc { grid-column: 2; }
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .stats li:nth-child(3) { padding-left: 0; border-left: 0; }
+      .stats li:nth-child(n + 3) { margin-top: 28px; }
+    }
+
+    /* ---------- Botones [ … ] con texto rodante ---------- */
+    .roll { display: inline-block; height: 1.4em; line-height: 1.4em; overflow: hidden; vertical-align: top; }
+    .roll > span {
+      display: inline-block;
+      text-shadow: 0 1.4em currentColor;   /* la copia de abajo que sube al pasar el mouse */
+      transition: transform .35s cubic-bezier(.6, 0, .2, 1);
+    }
+    a:hover .roll > span, button:hover .roll > span,
+    a:focus-visible .roll > span, button:focus-visible .roll > span { transform: translateY(-1.4em); }
+
+    /* ---------- Menú a pantalla completa ---------- */
+    .menu {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      gap: 40px;
+      padding: calc(var(--pad) * 4) var(--pad) var(--pad);
+      background: var(--black);
+      color: var(--white);
+      animation: menu-in .5s cubic-bezier(.2, .7, .2, 1) both;
+    }
+    .menu[hidden] { display: none; }
+    @keyframes menu-in { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+    .menu__list { list-style: none; }
+    .menu__list a {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 14px;
+      font-family: var(--display);
+      font-weight: 900;
+      font-size: clamp(44px, 9vw, 140px);
+      line-height: .95;
+      letter-spacing: -0.05em;
+      text-transform: uppercase;
+      transition: color .2s ease;
+    }
+    .menu__list a:hover, .menu__list a:focus-visible { color: var(--gray); }
+    .menu__list .mono { color: var(--gray); transform: translateY(-1.2em); }
+    .menu__foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px 24px; }
+    .menu__ext { display: flex; flex-wrap: wrap; gap: 12px 24px; list-style: none; }
+    body.menu-open { overflow: hidden; }
+    .js .menu-open .nav__name, .js .menu-open .nav__clock { opacity: 1; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .roll > span, .row { transition: none; }
+      .menu { animation: none; }
+      html { scroll-behavior: auto; }
+      #preloader { display: none !important; }
+      #preloader p { animation: none; }
+      .fan, .fan__appear, html:not(.js) .fan__spin, html.fan-fallback .fan__spin { animation: none; }
+      .card__face { transition: none; }
+    }
+  </style>
+  <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
-  <h1>André Butrón</h1>
-  <p>Estudiante de Actuaría y Ciencia de Datos en el ITAM. Cofundador de Datos México, un observatorio abierto sobre pensiones y mercado laboral en México.</p>
-  <ul>
-    <li><a href="https://github.com/butronand-png">GitHub</a></li>
-    <li><a href="https://www.linkedin.com/in/abutron-e">LinkedIn</a></li>
-    <li><a href="cv.pdf">CV (PDF)</a></li>
-  </ul>
+  <a class="skip mono" href="#paper">Saltar al contenido</a>
+
+  <div id="preloader" aria-hidden="true">
+    <p class="mono">André Butrón — Actuaría y datos</p>
+  </div>
+
+  <header class="nav">
+    <a class="nav__name mono" href="#inicio">André Butrón</a>
+    <p class="nav__clock mono" id="clock" aria-label="Hora en Ciudad de México">CDMX --:--</p>
+    <button class="nav__toggle mono" id="menu-toggle" type="button" aria-expanded="false" aria-controls="menu"><span class="roll"><span>[ Menú ]</span></span></button>
+  </header>
+
+  <div id="menu" class="menu" role="dialog" aria-modal="true" aria-label="Menú" hidden>
+    <ol class="menu__list">
+      <li><a href="#inicio"><span class="mono">01</span>Inicio</a></li>
+      <li><a href="#paper"><span class="mono">02</span>Paper</a></li>
+      <li><a href="#trabajo"><span class="mono">03</span>Trabajo</a></li>
+      <li><a href="#contacto"><span class="mono">04</span>Contacto</a></li>
+    </ol>
+    <div class="menu__foot mono">
+      <ul class="menu__ext">
+        <li><a href="cv.pdf"><span class="roll"><span>[ CV ]</span></span></a></li>
+        <li><a href="https://github.com/butronand-png" target="_blank" rel="noopener"><span class="roll"><span>[ GitHub ]</span></span></a></li>
+        <li><a href="https://www.linkedin.com/in/abutron-e" target="_blank" rel="noopener"><span class="roll"><span>[ LinkedIn ]</span></span></a></li>
+      </ul>
+      <p class="muted">Esc para cerrar</p>
+    </div>
+  </div><!-- /menu -->
+
+  <main>
+    <section id="inicio" class="hero" aria-label="Inicio">
+      <h1 class="hero__name">André Butrón</h1>
+      <p class="hero__label hero__label--left mono">Trabajo reciente</p>
+      <p class="hero__label hero__label--right mono">Vol. 01</p>
+
+      <div class="fan" aria-hidden="true">
+        <div class="fan__appear">
+          <div class="fan__tilt">
+            <div class="fan__spin">
+              <a class="card" style="--i:0" href="https://static1.squarespace.com/static/694987771d60827a9dbf41de/t/6ad1824d96190229c3b9be98/1792115277667/Del+Diario+Oficial+al+navegador_una+plataforma+actuarial+abierta+para+el+retiro+en+Mexico.pdf" target="_blank" rel="noopener" tabindex="-1" draggable="false" data-caption="Leer el paper (PDF) ↗">
+                <span class="card__face card__face--front"><span class="card__top mono"><span>001</span><span>Paper</span></span><span class="card__title card__title--long">Del Diario Oficial al navegador</span><span class="card__foot mono"><span>CONAC · 2026</span><span>[ Leer PDF ↗ ]</span></span></span>
+                <span class="card__face card__face--back"><span class="card__top mono"><span>001</span><span>Paper</span></span><span class="card__title card__title--long">Del Diario Oficial al navegador</span><span class="card__foot mono"><span>CONAC · 2026</span><span>[ Leer PDF ↗ ]</span></span></span>
+              </a>
+              <a class="card card--dark" style="--i:1" href="cv.pdf" target="_blank" rel="noopener" tabindex="-1" draggable="false" data-caption="Ver mi CV (PDF) ↗">
+                <span class="card__face card__face--front"><span class="card__top mono"><span>002</span><span>Documento</span></span><span class="card__title">CV</span><span class="card__foot mono"><span>André Butrón · 2026</span><span>[ Ver PDF ↗ ]</span></span></span>
+                <span class="card__face card__face--back"><span class="card__top mono"><span>002</span><span>Documento</span></span><span class="card__title">CV</span><span class="card__foot mono"><span>André Butrón · 2026</span><span>[ Ver PDF ↗ ]</span></span></span>
+              </a>
+              <a class="card" style="--i:2" href="https://datosmexico.org" target="_blank" rel="noopener" tabindex="-1" draggable="false" data-caption="Ir a datosmexico.org ↗">
+                <span class="card__face card__face--front"><span class="card__top mono"><span>003</span><span>Observatorio</span></span><span class="card__title">Datos México</span><span class="card__foot mono"><span>Pensiones y mercado laboral</span><span>[ Visitar ↗ ]</span></span></span>
+                <span class="card__face card__face--back"><span class="card__top mono"><span>003</span><span>Observatorio</span></span><span class="card__title">Datos México</span><span class="card__foot mono"><span>Pensiones y mercado laboral</span><span>[ Visitar ↗ ]</span></span></span>
+              </a>
+              <a class="card card--dark" style="--i:3" href="#trabajo" tabindex="-1" draggable="false" data-caption="Cuéntame, en Trabajo ↓">
+                <span class="card__face card__face--front"><span class="card__top mono"><span>004</span><span>Experiencia</span></span><span class="card__title">Cuéntame</span><span class="card__foot mono"><span>Agente de WhatsApp · BigQuery</span><span>[ Ver ↓ ]</span></span></span>
+                <span class="card__face card__face--back"><span class="card__top mono"><span>004</span><span>Experiencia</span></span><span class="card__title">Cuéntame</span><span class="card__foot mono"><span>Agente de WhatsApp · BigQuery</span><span>[ Ver ↓ ]</span></span></span>
+              </a>
+              <a class="card" style="--i:4" href="https://github.com/butronand-png" target="_blank" rel="noopener" tabindex="-1" draggable="false" data-caption="Mi GitHub ↗">
+                <span class="card__face card__face--front"><span class="card__top mono"><span>005</span><span>Código</span></span><span class="card__title">GitHub</span><span class="card__foot mono"><span>butronand-png</span><span>[ Visitar ↗ ]</span></span></span>
+                <span class="card__face card__face--back"><span class="card__top mono"><span>005</span><span>Código</span></span><span class="card__title">GitHub</span><span class="card__foot mono"><span>butronand-png</span><span>[ Visitar ↗ ]</span></span></span>
+              </a>
+              <a class="card card--dark" style="--i:5" href="https://www.linkedin.com/in/abutron-e" target="_blank" rel="noopener" tabindex="-1" draggable="false" data-caption="Mi LinkedIn ↗">
+                <span class="card__face card__face--front"><span class="card__top mono"><span>006</span><span>Perfil</span></span><span class="card__title">LinkedIn</span><span class="card__foot mono"><span>abutron-e</span><span>[ Visitar ↗ ]</span></span></span>
+                <span class="card__face card__face--back"><span class="card__top mono"><span>006</span><span>Perfil</span></span><span class="card__title">LinkedIn</span><span class="card__foot mono"><span>abutron-e</span><span>[ Visitar ↗ ]</span></span></span>
+              </a>
+              <a class="card" style="--i:6" href="#paper" tabindex="-1" draggable="false" data-caption="3er lugar, Premio Nacional de Actuaría 2026 ↓">
+                <span class="card__face card__face--front"><span class="card__top mono"><span>007</span><span>Premio</span></span><span class="card__title">3er lugar</span><span class="card__foot mono"><span>Premio Nacional de Actuaría 2026</span><span>[ Ver ↓ ]</span></span></span>
+                <span class="card__face card__face--back"><span class="card__top mono"><span>007</span><span>Premio</span></span><span class="card__title">3er lugar</span><span class="card__foot mono"><span>Premio Nacional de Actuaría 2026</span><span>[ Ver ↓ ]</span></span></span>
+              </a>
+              <a class="card card--dark" style="--i:7" href="https://datosmexico.org" target="_blank" rel="noopener" tabindex="-1" draggable="false" data-caption="Plataforma de retiro en datosmexico.org ↗">
+                <span class="card__face card__face--front"><span class="card__top mono"><span>008</span><span>Plataforma</span></span><span class="card__title">10 calculadoras</span><span class="card__foot mono"><span>Corren en el navegador</span><span>[ Visitar ↗ ]</span></span></span>
+                <span class="card__face card__face--back"><span class="card__top mono"><span>008</span><span>Plataforma</span></span><span class="card__title">10 calculadoras</span><span class="card__foot mono"><span>Corren en el navegador</span><span>[ Visitar ↗ ]</span></span></span>
+              </a>
+              <a class="card" style="--i:8" href="#sobre" tabindex="-1" draggable="false" data-caption="Actuaría y Ciencia de Datos, ITAM ↓">
+                <span class="card__face card__face--front"><span class="card__top mono"><span>009</span><span>Formación</span></span><span class="card__title">ITAM</span><span class="card__foot mono"><span>Actuaría + Ciencia de Datos</span><span>[ Ver ↓ ]</span></span></span>
+                <span class="card__face card__face--back"><span class="card__top mono"><span>009</span><span>Formación</span></span><span class="card__title">ITAM</span><span class="card__foot mono"><span>Actuaría + Ciencia de Datos</span><span>[ Ver ↓ ]</span></span></span>
+              </a>
+              <a class="card card--dark" style="--i:9" href="#trabajo" tabindex="-1" draggable="false" data-caption="Análisis de pensiones en PostgreSQL ↓">
+                <span class="card__face card__face--front"><span class="card__top mono"><span>010</span><span>Bases de datos</span></span><span class="card__title">53 tablas</span><span class="card__foot mono"><span>PostgreSQL · 4NF</span><span>[ Ver ↓ ]</span></span></span>
+                <span class="card__face card__face--back"><span class="card__top mono"><span>010</span><span>Bases de datos</span></span><span class="card__title">53 tablas</span><span class="card__foot mono"><span>PostgreSQL · 4NF</span><span>[ Ver ↓ ]</span></span></span>
+              </a>
+              <a class="card" style="--i:10" href="#trabajo" tabindex="-1" draggable="false" data-caption="Hult Prize, etapa nacional ↓">
+                <span class="card__face card__face--front"><span class="card__top mono"><span>011</span><span>Emprendimiento</span></span><span class="card__title">Hult Prize</span><span class="card__foot mono"><span>Etapa nacional · 2025</span><span>[ Ver ↓ ]</span></span></span>
+                <span class="card__face card__face--back"><span class="card__top mono"><span>011</span><span>Emprendimiento</span></span><span class="card__title">Hult Prize</span><span class="card__foot mono"><span>Etapa nacional · 2025</span><span>[ Ver ↓ ]</span></span></span>
+              </a>
+              <a class="card card--dark" style="--i:11" href="#contacto" tabindex="-1" draggable="false" data-caption="Contacto ↓">
+                <span class="card__face card__face--front"><span class="card__top mono"><span>012</span><span>Enlaces</span></span><span class="card__title">Contacto</span><span class="card__foot mono"><span>GitHub · LinkedIn · CV</span><span>[ Ir ↓ ]</span></span></span>
+                <span class="card__face card__face--back"><span class="card__top mono"><span>012</span><span>Enlaces</span></span><span class="card__title">Contacto</span><span class="card__foot mono"><span>GitHub · LinkedIn · CV</span><span>[ Ir ↓ ]</span></span></span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p id="fan-caption" class="hero__caption mono" aria-hidden="true"></p>
+
+      <a class="hero__scroll mono" href="#paper"><span class="roll"><span>[ Scroll ]</span></span></a>
+    </section>
+    <section id="paper" class="section" aria-labelledby="paper-title">
+      <div class="section__head mono"><span>001 / Paper</span><span>CONAC · 2026</span></div>
+      <h2 id="paper-title" class="title title--long">Del Diario Oficial al navegador: una plataforma actuarial abierta para el retiro en México</h2>
+      <div class="paper">
+        <dl class="paper__meta mono">
+          <div><dt class="muted">Autores</dt><dd>David Fernando Ávila Díaz y Gerardo André Butrón Ramírez</dd></div>
+          <div><dt class="muted">Publicado por</dt><dd>Colegio Nacional de Actuarios · 2026</dd></div>
+          <div><dt class="muted">Reconocimiento</dt><dd>3er lugar, Innovación Actuarial — Premio Nacional de Actuaría 2026</dd></div>
+        </dl>
+        <div class="paper__body">
+          <p class="lead">Convertimos la normativa pensionaria del IMSS (Ley 73, Ley 97, transición y pensión garantizada) en un motor de cálculo abierto que corre en el navegador: diez calculadoras, un panel de datos CC BY 4.0 y 693 verificaciones contra valores dorados, sin que ningún dato salga del dispositivo.</p>
+          <a class="btn mono" href="https://static1.squarespace.com/static/694987771d60827a9dbf41de/t/6ad1824d96190229c3b9be98/1792115277667/Del+Diario+Oficial+al+navegador_una+plataforma+actuarial+abierta+para+el+retiro+en+Mexico.pdf" target="_blank" rel="noopener"><span class="roll"><span>[ Leer PDF ]</span></span></a>
+        </div>
+      </div>
+    </section>
+
+    <section id="trabajo" class="section" aria-labelledby="trabajo-title">
+      <div class="section__head mono"><span>002 / Trabajo</span><span>2024 — hoy</span></div>
+      <h2 id="trabajo-title" class="title">Trabajo</h2>
+      <ol class="rows">
+        <li class="row">
+          <span class="row__num mono">[01]</span>
+          <h3 class="row__title">Datos México</h3>
+          <p class="row__meta mono">Cofundador y contribuidor técnico · mar 2026 – hoy</p>
+          <p class="row__desc">Observatorio abierto (MIT) sobre pensiones y mercado laboral. SDK de Python en PyPI con 99 % de cobertura: CONSAR/SAR 1998–2025, ENOE (101.5 M registros) y ENIGH 2024. <a class="mono" href="https://datosmexico.org" target="_blank" rel="noopener">datosmexico.org ↗</a></p>
+        </li>
+        <li class="row">
+          <span class="row__num mono">[02]</span>
+          <h3 class="row__title">Plataforma actuarial de retiro</h3>
+          <p class="row__meta mono">Datos México · verano 2026</p>
+          <p class="row__desc">Motor de 10 calculadoras públicas que corre en el navegador; convierte saldos en rentas vitalicias con tablas EMSSA-09. 693 verificaciones, 0 fallos.</p>
+        </li>
+        <li class="row">
+          <span class="row__num mono">[03]</span>
+          <h3 class="row__title">Cuéntame</h3>
+          <p class="row__meta mono">Practicante de Growth &amp; Scalability · ago 2026 – hoy</p>
+          <p class="row__desc">Agente de soporte por WhatsApp en Turn.io (Lua + OpenAI API) con detección de crisis y paso al equipo humano; exportaciones de Turn.io a BigQuery.</p>
+        </li>
+        <li class="row">
+          <span class="row__num mono">[04]</span>
+          <h3 class="row__title">Análisis de pensiones en tres capas</h3>
+          <p class="row__meta mono">Bases de Datos, ITAM · primavera 2026</p>
+          <p class="row__desc">Pipeline en PostgreSQL: ~8.8 M filas de tres fuentes oficiales normalizadas a 4NF (53 tablas), SQL analítico y API REST con FastAPI.</p>
+        </li>
+        <li class="row">
+          <span class="row__num mono">[05]</span>
+          <h3 class="row__title">Hult Prize</h3>
+          <p class="row__meta mono">Líder de equipo, etapa nacional · 2024 – 2025</p>
+          <p class="row__desc">Análisis de mercado bottom-up sobre brechas de cobertura de salud en México con microdatos del DENUE.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section id="sobre" class="section" aria-labelledby="sobre-title">
+      <div class="section__head mono"><span>003 / Sobre mí</span><span>Ciudad de México</span></div>
+      <h2 id="sobre-title" class="statement"><span class="muted">Actuaría y Ciencia de Datos en el ITAM.</span> Convierto la norma y los datos públicos en herramientas que cualquiera puede usar y verificar.</h2>
+      <ul class="stats">
+        <li><span class="stats__num">693</span><span class="mono">verificaciones, 0 fallos</span></li>
+        <li><span class="stats__num">10</span><span class="mono">calculadoras públicas</span></li>
+        <li><span class="stats__num">101.5 M</span><span class="mono">registros ENOE</span></li>
+        <li><span class="stats__num">3er</span><span class="mono">lugar, PNA 2026</span></li>
+      </ul>
+      <div class="facts mono">
+        <p><span class="muted">Herramientas</span> Python · SQL · R · Docker · BigQuery · FastAPI</p>
+        <p><span class="muted">Idiomas</span> Español · Inglés · Francés (A2) · Mandarín (HSK1)</p>
+      </div>
+    </section>
+
+    <section id="contacto" class="section contact" aria-labelledby="contacto-title">
+      <div class="section__head mono"><span>004 / Contacto</span><span>Ciudad de México</span></div>
+      <h2 id="contacto-title" class="title title--xl">Contacto</h2>
+      <ul class="contact__links mono">
+        <li><a href="https://github.com/butronand-png" target="_blank" rel="noopener"><span class="roll"><span>[ GitHub ]</span></span></a></li>
+        <li><a href="https://www.linkedin.com/in/abutron-e" target="_blank" rel="noopener"><span class="roll"><span>[ LinkedIn ]</span></span></a></li>
+        <li><a href="cv.pdf"><span class="roll"><span>[ CV ]</span></span></a></li>
+        <li><a href="https://datosmexico.org" target="_blank" rel="noopener"><span class="roll"><span>[ Datos México ]</span></span></a></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="footer mono">
+    <p>© 2026 André Butrón</p>
+    <p>Ciudad de México</p>
+    <a href="#inicio"><span class="roll"><span>Volver arriba ↑</span></span></a>
+  </footer>
+
+  <script src="fan.js"></script>
+  <script>
+    // Reloj de la barra: hora de Ciudad de México
+    (function () {
+      var el = document.getElementById('clock');
+      var fmt = new Intl.DateTimeFormat('es-MX', { timeZone: 'America/Mexico_City', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+      function tick() { el.textContent = 'CDMX ' + fmt.format(new Date()); }
+      tick();
+      setInterval(tick, 15000);
+    })();
+
+    // Precarga: se va poco después de cargar; con movimiento reducido, de inmediato
+    (function () {
+      var pre = document.getElementById('preloader');
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var gone = false;
+      function done() {
+        if (gone) return;
+        gone = true;
+        pre.classList.add('is-done');
+        setTimeout(function () { pre.hidden = true; }, reduce ? 0 : 650);
+      }
+      if (reduce) { done(); return; }
+      window.addEventListener('load', function () { setTimeout(done, 900); });
+      setTimeout(done, 3000); // por si "load" tarda (fuentes lentas)
+    })();
+
+    // Menú: abre y cierra con el botón, Esc o un enlace interno; el Tab no se sale mientras está abierto
+    var toggle = document.getElementById('menu-toggle');
+    var menu = document.getElementById('menu');
+    var toggleLabel = toggle.querySelector('.roll > span');
+
+    function openMenu() {
+      menu.hidden = false;
+      toggle.setAttribute('aria-expanded', 'true');
+      toggleLabel.textContent = '[ Cerrar ]';
+      document.body.classList.add('menu-open');
+      menu.querySelector('a').focus();
+    }
+
+    function closeMenu(returnFocus) {
+      menu.hidden = true;
+      toggle.setAttribute('aria-expanded', 'false');
+      toggleLabel.textContent = '[ Menú ]';
+      document.body.classList.remove('menu-open');
+      if (returnFocus !== false) toggle.focus();
+    }
+
+    toggle.addEventListener('click', function () {
+      if (menu.hidden) openMenu(); else closeMenu();
+    });
+    menu.addEventListener('click', function (e) {
+      var link = e.target.closest('a[href^="#"]');
+      if (link) closeMenu(false);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (menu.hidden) return;
+      if (e.key === 'Escape') { e.preventDefault(); closeMenu(); return; }
+      if (e.key !== 'Tab') return;
+      var items = [toggle].concat(Array.prototype.slice.call(menu.querySelectorAll('a')));
+      var i = items.indexOf(document.activeElement);
+      var next = e.shiftKey ? (i <= 0 ? items.length - 1 : i - 1) : (i === items.length - 1 ? 0 : i + 1);
+      e.preventDefault();
+      items[next].focus();
+    });
+
+    // Muestra el nombre chico de la barra cuando el grande sale de pantalla
+    (function () {
+      var name = document.querySelector('.hero__name');
+      if (!('IntersectionObserver' in window)) { document.body.classList.add('is-scrolled'); return; }
+      new IntersectionObserver(function (entries) {
+        document.body.classList.toggle('is-scrolled', !entries[0].isIntersecting);
+      }).observe(name);
+    })();
+
+    // Abanico: gira, se detiene con el mouse encima, se arrastra y cada hoja abre su destino.
+    // Va al final y protegido: si fan.js no carga, la precarga y el menú siguen funcionando
+    // y el abanico gira solo con CSS.
+    (function () {
+      var fan = document.querySelector('.fan');
+      try {
+        if (window.Fan) { Fan.mount(fan, { caption: document.getElementById('fan-caption') }); return; }
+      } catch (err) { /* sigue abajo con el giro de CSS */ }
+      document.documentElement.classList.add('fan-fallback');
+    })();
+  </script>
 </body>
 </html>
